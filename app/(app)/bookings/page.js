@@ -1,0 +1,13 @@
+import { requirePerm } from '@/lib/auth'; import { can } from '@/lib/perms'; import { q } from '@/lib/db'; import { fdt } from '@/lib/time'; import { STATUSES } from '@/lib/bookings'; import { Badge, PayBadge, Flash, Title } from '@/components/ui'; import Link from 'next/link';
+export default async function Bookings({ searchParams: sp }) {
+  const u = await requirePerm('bookings.view'); const p = []; let w = [`b.status in('Pending','Confirmed','Checked In')`];
+  if (STATUSES.includes(sp.status)) { p.push(sp.status); w = [`b.status=$1`]; } if (+sp.room) { p.push(+sp.room); w.push(`b.room_id=$${p.length}`); }
+  const rows = await q(`select b.*,r.room_number,u.name creator from bookings b join rooms r on r.id=b.room_id join users u on u.id=b.created_by where ${w.join(' and ')} order by b.check_in desc limit 300`, p); const rooms = await q('select id,room_number from rooms order by room_number');
+  return (<><Title right={can(u, 'bookings.create') && <Link className="btn btn-success" href="/bookings/new">New Booking</Link>}>All Bookings</Title><Flash sp={sp} />
+    <form className="row g-2 mb-3"><div className="col-md-3"><select name="status" className="form-select" defaultValue={sp.status || ''}><option value="">Active bookings</option>{STATUSES.map(s => <option key={s}>{s}</option>)}</select></div>
+      <div className="col-md-3"><select name="room" className="form-select" defaultValue={sp.room || ''}><option value="">All rooms</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.room_number}</option>)}</select></div><div className="col"><button className="btn btn-primary">Filter</button></div></form>
+    <div className="card"><div className="table-responsive"><table className="table table-hover mb-0"><thead><tr><th>ID</th><th>Room</th><th>Guest</th><th>Check-in</th><th>Check-out</th><th>Status</th><th>Created by</th><th /></tr></thead><tbody>
+      {rows.map(b => <tr key={b.id}><td>{b.booking_code}</td><td>{b.room_number}</td><td>{b.guest_name}<br /><small className="text-muted">{b.guest_mobile}</small></td><td className="small">{fdt(b.check_in)}</td><td className="small">{fdt(b.check_out)}</td><td><Badge s={b.status} /> <PayBadge s={b.payment_status} /></td><td>{b.creator}</td>
+        <td className="text-nowrap"><Link className="btn btn-sm btn-outline-secondary" href={'/bookings/' + b.id}>View</Link>{can(u, 'bookings.edit') && !['Checked Out', 'Cancelled'].includes(b.status) && <> <Link className="btn btn-sm btn-outline-primary" href={`/bookings/${b.id}/edit`}>Edit</Link></>}</td></tr>)}
+      {!rows.length && <tr><td colSpan="8" className="text-center text-muted">No bookings found</td></tr>}</tbody></table></div></div></>);
+}

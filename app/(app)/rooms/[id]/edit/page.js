@@ -1,0 +1,2 @@
+import { requirePerm } from '@/lib/auth'; import { q1 } from '@/lib/db'; import { notFound } from 'next/navigation'; import RoomForm from '@/components/RoomForm'; import { Flash, Title } from '@/components/ui';
+export default async function EditRoom({ params, searchParams }) { await requirePerm('rooms.manage'); const r = await q1('select * from rooms where id=$1', [+params.id]); if (!r) notFound(); return <><Title>Edit Room {r.room_number}</Title><Flash sp={searchParams} /><RoomForm r={r} /></>; }

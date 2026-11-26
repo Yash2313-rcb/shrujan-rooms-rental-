@@ -1,0 +1,2 @@
+import { requirePerm } from '@/lib/auth'; import { can } from '@/lib/perms'; import { q } from '@/lib/db'; import { STATUSES } from '@/lib/bookings'; import Calendar from '@/components/Calendar'; import { Title } from '@/components/ui';
+export default async function Cal() { const u = await requirePerm('bookings.view'); const rooms = await q('select id,room_number from rooms order by room_number'); return <><Title>Calendar</Title><Calendar rooms={rooms} statuses={STATUSES} canCreate={can(u, 'bookings.create')} /></>; }
