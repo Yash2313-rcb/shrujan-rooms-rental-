@@ -27,7 +27,7 @@ create table rooms (id serial primary key, room_number text not null unique, nam
   facilities text not null default '', description text, image_url text, status text not null default 'Active' check (status in ('Active','Maintenance','Inactive')),
   created_at timestamptz not null default now(), updated_at timestamptz not null default now());
 create table bookings (id serial primary key, booking_code text generated always as ('BK'||lpad(id::text,5,'0')) stored,
-  room_id int not null references rooms(id), guest_name text not null, guest_mobile text not null, guest_email text, organisation text,
+  room_id int not null references rooms(id), guest_name text not null, guest_mobile text, guest_email text, organisation text,
   guests_count int not null default 1 check (guests_count>0), check_in timestamptz not null, check_out timestamptz not null, purpose text,
   special_instructions text, internal_remarks text,
   status text not null default 'Pending' check (status in ('Pending','Confirmed','Checked In','Checked Out','Cancelled')),
@@ -38,15 +38,17 @@ create table bookings (id serial primary key, booking_code text generated always
   payment_status text not null default 'Not received' check (payment_status in ('Not received','Partially received','Received')),
   payment_amount numeric(12,2) check (payment_amount is null or payment_amount>=0), payment_mode text,
   gcal_event_id text, gcal_user_id int references users(id) on delete set null,
+  reference_name text, is_payable boolean not null default true, group_id uuid,
   check (check_out > check_in),
   -- DOUBLE-BOOKING GUARD: the database itself rejects overlapping [in,out) ranges for the same room while the booking is Pending/Confirmed/Checked In.
   -- Cancelled and Checked Out bookings do not block. Same-time turnover is allowed because ranges are half-open.
   constraint no_double_booking exclude using gist (room_id with =, tstzrange(check_in,check_out,'[)') with &&) where (status in ('Pending','Confirmed','Checked In')));
 create index on bookings(check_in); create index on bookings(guest_mobile); create index on bookings(status);
+create index on bookings(group_id); create index on bookings(room_id, check_in); create index on bookings(check_out); create index on bookings(created_by); create index on bookings(reference_name);
 create table booking_status_history (id serial primary key, booking_id int not null references bookings(id), old_status text, new_status text not null, changed_by int not null references users(id), changed_at timestamptz not null default now());
 create table room_maintenance (id serial primary key, room_id int not null references rooms(id), start_at timestamptz not null, end_at timestamptz not null check (end_at>start_at), reason text, created_by int not null references users(id), created_at timestamptz not null default now());
 create table activity_logs (id bigserial primary key, user_id int references users(id) on delete set null, action text not null, entity text not null, record_id int, details jsonb, created_at timestamptz not null default now());
-create index on activity_logs(action);
+create index on activity_logs(action); create index on activity_logs(created_at desc); create index on booking_status_history(booking_id);
 create table settings (k text primary key, v text not null);
 create table google_tokens (user_id int primary key references users(id) on delete cascade, email text, refresh_token text not null, created_at timestamptz not null default now());
 insert into users(name,username,password_hash,role,must_change_password) values
@@ -76,3 +78,8 @@ alter table room_maintenance enable row level security;
 alter table activity_logs enable row level security;
 alter table settings enable row level security;
 alter table google_tokens enable row level security;
+-- v2 (safe to run twice): reference name, multi-room groups, payable flag, optional mobile
+alter table bookings add column if not exists reference_name text;
+alter table bookings add column if not exists is_payable boolean not null default true;
+alter table bookings add column if not exists group_id uuid;
+alter table bookings alter column guest_mobile drop not null;

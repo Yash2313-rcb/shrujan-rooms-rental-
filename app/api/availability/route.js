@@ -2,6 +2,7 @@ import { apiGuard } from '@/lib/auth'; import { checkAvailability } from '@/lib/
 export async function GET(req) {
   const g = await apiGuard(req, 'bookings.view'); if (g.err) return g.err; const p = new URL(req.url).searchParams;
   const [d1, t1] = (p.get('check_in') || '').split(' '), [d2, t2] = (p.get('check_out') || '').split(' '); const a = toTs(d1, t1 || '00:00'), b = toTs(d2, t2 || '00:00');
-  if (!+p.get('room_id') || !a || !b || b <= a) return Response.json({ available: false, msg: 'Check-out must be after check-in.' });
-  return Response.json(await checkAvailability(+p.get('room_id'), a, b, +p.get('exclude') || 0));
+  const ids = (p.get('room_ids') || p.get('room_id') || '').split(',').map(Number).filter(Boolean);
+  if (!ids.length || !a || !b || b <= a) return Response.json({ available: false, msg: ids.length ? 'Check-out must be after check-in.' : 'Select at least one room.', rooms: [] });
+  return Response.json(await checkAvailability(ids, a, b, +p.get('exclude') || 0));
 }

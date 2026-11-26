@@ -5,7 +5,7 @@ export default async function Rooms({ searchParams: sp }) {
   if (sp.type) { p.push(sp.type); w.push(`r.room_type=$${p.length}`); }
   const busy = `exists(select 1 from bookings b where b.room_id=r.id and b.status in('Pending','Confirmed','Checked In') and b.check_in<=now() and b.check_out>now())`;
   if (sp.avail === 'available') w.push(`r.status='Active' and not ${busy}`); else if (sp.avail === 'busy') w.push(busy); else if (['Maintenance', 'Inactive'].includes(sp.avail)) { p.push(sp.avail); w.push(`r.status=$${p.length}`); }
-  const rooms = await q(`select r.*,${busy} busy from rooms r where ${w.join(' and ')} order by r.room_number`, p); const types = await q('select distinct room_type from rooms order by 1');
+  const [rooms, types] = await Promise.all([q(`select r.*,${busy} busy from rooms r where ${w.join(' and ')} order by r.room_number`, p), q('select distinct room_type from rooms order by 1')]);
   return (<><Title right={can(u, 'rooms.manage') && <Link className="btn btn-success" href="/rooms/new"><i className="fa-solid fa-plus" /> Add Room</Link>}>Room Management</Title><Flash sp={sp} />
     <form className="row g-2 mb-3"><div className="col-md-4"><input name="s" className="form-control" placeholder="Search room, name, building" defaultValue={sp.s} /></div>
       <div className="col-md-2"><select name="type" className="form-select" defaultValue={sp.type || ''}><option value="">All types</option>{types.map(t => <option key={t.room_type}>{t.room_type}</option>)}</select></div>

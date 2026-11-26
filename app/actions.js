@@ -5,8 +5,8 @@ const s = (f, k) => (f.get(k) ?? '').toString().trim(); const go = (p, m, t = 'm
 export async function login(f) {
   const u = await q1('select * from users where username=$1', [s(f, 'username')]);
   if (!u || !u.is_active || !(await bcrypt.compare(f.get('password') || '', u.password_hash))) redirect('/login?e=1');
-  const mins = +(await q1(`select v from settings where k='session_timeout_min'`))?.v || 480;
-  await createSession(u, mins); await q('update users set last_login_at=now() where id=$1', [u.id]); redirect('/');
+  const [m] = await Promise.all([q1(`select v from settings where k='session_timeout_min'`), q('update users set last_login_at=now() where id=$1', [u.id])]);
+  await createSession(u, +m?.v || 480); redirect('/');
 }
 export async function logout() { cookies().delete('rms'); redirect('/login'); }
 export async function saveRoom(f) {

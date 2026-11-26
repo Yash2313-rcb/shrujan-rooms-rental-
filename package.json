@@ -13,6 +13,7 @@
     "@fullcalendar/interaction": "^6.1.15",
     "@fullcalendar/react": "^6.1.15",
     "@fullcalendar/timegrid": "^6.1.15",
+    "@vercel/functions": "^2.0.0",
     "bcryptjs": "^2.4.3",
     "chart.js": "^4.4.3",
     "jose": "^5.9.0",

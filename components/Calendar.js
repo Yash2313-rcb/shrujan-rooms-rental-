@@ -12,5 +12,5 @@ export default function Calendar({ rooms, statuses, canCreate }) {
       eventClick={i => setSel({ id: i.event.id, ...i.event.extendedProps })}
       dateClick={canCreate ? i => r.push(`/bookings/new?in=${i.dateStr.slice(0, 10)}${room ? '&room=' + room : ''}`) : undefined} /></div>
     {sel && <div className="card card-body mt-3"><div className="d-flex"><strong>{sel.code} · Room {sel.room}</strong><button className="btn-close ms-auto" onClick={() => setSel(null)} /></div>
-      <div>{sel.guest} ({sel.mobile})<br />{sel.inTxt} → {sel.outTxt}<br /><span className="badge bg-secondary mt-1">{sel.status}</span></div><a className="btn btn-primary btn-sm mt-2 align-self-start" href={'/bookings/' + sel.id}>Open booking</a></div>}</>);
+      <div>{sel.guest}{sel.mobile ? ` (${sel.mobile})` : ''}<br />{sel.inTxt} → {sel.outTxt}<br /><span className="badge bg-secondary mt-1">{sel.status}</span></div><a className="btn btn-primary btn-sm mt-2 align-self-start" href={'/bookings/' + sel.id}>Open booking</a></div>}</>);
 }

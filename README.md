@@ -1,6 +1,8 @@
 # Room Management System — Next.js + Supabase (Vercel-ready)
 Internal tool for MD / Admin / HR. No public booking.
 
+> **Upgrading an existing install to v2?** Run `db/migration-v2.sql` once in the Supabase SQL Editor **before** deploying this code (it never deletes data). See `CHANGES.md` for what is new and the speed settings.
+
 ## 1. Supabase database
 1. supabase.com → New project (region: Mumbai) → note the DB password.
 2. **SQL Editor → New query → paste `db/supabase.sql` → Run.** (Creates tables, constraints, RLS and users `md`, `admin`, `hr`, password `Room@12345`. It drops existing app tables, so run once.)
@@ -16,6 +18,7 @@ Log in as `md`; the starter accounts are forced to choose a new password at firs
 
 ## 3. Deploy on Vercel
 Push to GitHub → import in Vercel → add env vars (`DATABASE_URL`, `AUTH_SECRET`, `APP_URL`, and the Google ones below) → Deploy.
+**Speed:** `vercel.json` pins the functions to Mumbai (`bom1`) so they sit next to a Mumbai Supabase project. If your Supabase project is in another region, change `regions` to the matching Vercel region (e.g. `sin1` Singapore, `fra1` Frankfurt, `iad1` N. Virginia). The database and the functions must be in the same region.
 
 ## 4. Rooms
 MD and Admin: **Room Management → Add Room** — enter your own room number/name, building, floor, type, capacity, facilities, image URL. Edit/rename any time. A room that has booking history can't be deleted, only deactivated. (Optional sample rooms are commented at the bottom of the SQL.)

@@ -2,7 +2,7 @@
 const SECRET = 'PUT-A-LONG-RANDOM-SECRET-HERE';   // must equal GOOGLE_SHEETS_SECRET in Vercel
 const SHEET_NAME = 'Bookings';
 const HEADERS = ['Booking ID','Status','Room','Room Name','Building','Guest','Mobile','Email','Organisation','Guests','Check-in','Check-out',
-  'Diet Preference','Food Allergies','Health Notes','Purpose','Special Instructions','Created By','Last Updated','Payment Status','Amount Received','Payment Mode'];
+  'Diet Preference','Food Allergies','Health Notes','Purpose','Special Instructions','Created By','Last Updated','Payment Status','Amount Received','Payment Mode','Reference','Payable','Group'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock(); lock.waitLock(25000);
