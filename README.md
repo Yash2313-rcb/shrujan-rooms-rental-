@@ -61,3 +61,8 @@ If you edit the script later, use **Deploy → Manage deployments → Edit → N
 ## 8. Payment received
 The booking form has **Payment received?** (Not received / Partially received / Received), **Amount received (₹)** and **Payment mode** (Cash, UPI, Bank transfer, Cheque, Card, Other). It is only a record; no online payment is taken. A ₹ Paid / Partial / Unpaid badge shows on All Bookings, Check-in/Check-out and History; amounts are in the History CSV and the Google Sheet.
 Existing database? Run `db/migration-payment.sql`. If you already use the Google Sheet, replace the Apps Script code with the new `Code.gs` and create a **New version** deployment (it updates the header row itself).
+
+
+## 9. Invoice and Google Sheet auto columns (v3)
+* Run `db/migration-v3-invoice.sql` once. Booking page > **Invoice** opens a printable A4 invoice; **Download PDF** saves the PDF directly (uses the `html2pdf.js` package, installed by `npm install`); **Print** opens the print window. Company name, address and logo are in `lib/company.js` and `public/shrujan-logo.png`; phone, e-mail, GSTIN and terms are set in Settings > Invoice details.
+* Adding a new field: run `alter table bookings add column my_field text;` in Supabase. Its value is sent to the Google Sheet automatically and the Apps Script creates the column (header "My Field"). To control the header name or hide a column, edit `row()` / `SKIP` in `lib/sheets.js`.

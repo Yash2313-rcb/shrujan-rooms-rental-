@@ -1,3 +1,23 @@
+# What changed in v3
+
+| Request | What it does now |
+|---|---|
+| **Cleaner booking form** | Rebuilt in 6 numbered sections (Room, Stay dates, Guest, Food & health, Payment, Status & notes). Rooms are tap-cards, a live **Booking summary** panel (rooms, dates, nights, guests vs capacity, total / received / balance, availability) stays beside the form, helper text under fields, and the payment status updates itself from the amounts. Works on mobile (summary stacks, big Save button). |
+| **Total amount** | New **Total amount** field (the bill) next to **Amount received**; **Balance due** is calculated. Received cannot exceed the total. |
+| **Google Sheet auto columns** | The Apps Script now creates any missing column by itself (like adding a column in SQL). Any column you later add to the `bookings` table (`alter table bookings add column vehicle_no text;`) appears in the sheet automatically as "Vehicle No" on the next sync. Your own extra sheet columns are never overwritten. Also new: Total Amount, Balance Due, Actual Check In/Out, Cancel Reason, Created At. |
+| **Invoice** | Every non-cancelled booking has an **Invoice** button (booking page + All Bookings list). A4 layout with the Shrujan logo and SHRUJAN CHANDA PRIVATE LIMITED address, guest details, room(s), nights, total / received / balance, amount in words, PAID / PART PAID / UNPAID stamp, terms and signature line. Multi-room bookings give ONE invoice for all rooms. **Download PDF** saves the invoice straight to Downloads as a PDF (no print window); **Print** is still there. Phone / e-mail / GSTIN / terms can be added in **Settings > Invoice details**. |
+| **Detailed calendar** | New **Room chart** (rooms down the side, days across): coloured booking bars, maintenance hatched, weekends/today shaded, daily occupancy row, 7/14/30-day range, jump-to-date. Click a bar for a full details window (guest, stay, payment balance, food/allergy/health, group rooms, Open / Edit / Invoice). Click a free day then the check-out day to start a new booking with room and dates filled in. Month / Week / Day / **Agenda** views kept, with richer entries. Search by guest, mobile, ID, reference or organisation; room and status filters. Top tiles: rooms available now, occupied, arrivals, departures (with overdue) and in-house guests, plus a Today list. |
+
+## Upgrade steps (in this order)
+1. Supabase > SQL Editor > run **`db/migration-v3-invoice.sql`** (once; safe to run again).
+2. Push this code to GitHub; Vercel redeploys (it installs the new `html2pdf.js` and `@fullcalendar/list` packages; run `npm install` if working locally).
+3. Google Sheet: paste the new `google-apps-script/Code.gs` (keep your SECRET), **Deploy > Manage deployments > Edit > New version**, then **Settings > Sync now** once. New columns are created on that sync.
+4. Open any booking > **Invoice**. Fill Settings > Invoice details (phone, e-mail, GSTIN) if you want them printed.
+
+Old bookings have no Total amount, so their invoice shows "—" for the total until you edit the booking and enter it.
+
+---
+
 # What changed in v2
 
 ## New features

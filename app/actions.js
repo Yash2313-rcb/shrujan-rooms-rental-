@@ -43,7 +43,7 @@ export async function toggleUser(f) { const me = await requirePerm('users.manage
   if (id !== me.id) { await q('update users set is_active=not is_active where id=$1', [id]); await logAct(pool, me.id, 'user_updated', 'user', id, { toggled_active: true }); } redirect('/users'); }
 export async function resetPassword(f) { const me = await requirePerm('users.manage'); const pw = f.get('password') || ''; if (pw.length < 8) go('/users', 'Password must be at least 8 characters.', 'err'); const id = +f.get('id'); await q('update users set password_hash=$1,must_change_password=true where id=$2', [await bcrypt.hash(pw, 10), id]); await logAct(pool, me.id, 'user_updated', 'user', id, { password_reset: true }); go('/users', 'Password reset.'); }
 export async function saveSettings(f) {
-  const u = await requirePerm('settings.manage'); const v = { org_name: s(f, 'org_name') || 'Organisation', session_timeout_min: String(Math.max(5, Math.min(1440, +f.get('session_timeout_min') || 480))) };
+  const u = await requirePerm('settings.manage'); const v = { org_name: s(f, 'org_name') || 'Organisation', session_timeout_min: String(Math.max(5, Math.min(1440, +f.get('session_timeout_min') || 480))), inv_phone: s(f, 'inv_phone'), inv_email: s(f, 'inv_email'), inv_gstin: s(f, 'inv_gstin'), inv_terms: s(f, 'inv_terms') };
   for (const [k, x] of Object.entries(v)) await q('insert into settings(k,v) values($1,$2) on conflict(k) do update set v=excluded.v', [k, x]); await logAct(pool, u.id, 'settings_updated', 'settings', null, v); go('/settings', 'Settings saved. Session timeout applies from the next login.');
 }
 

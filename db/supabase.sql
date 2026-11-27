@@ -39,6 +39,7 @@ create table bookings (id serial primary key, booking_code text generated always
   payment_amount numeric(12,2) check (payment_amount is null or payment_amount>=0), payment_mode text,
   gcal_event_id text, gcal_user_id int references users(id) on delete set null,
   reference_name text, is_payable boolean not null default true, group_id uuid,
+  total_amount numeric(12,2) check (total_amount is null or total_amount>=0),
   check (check_out > check_in),
   -- DOUBLE-BOOKING GUARD: the database itself rejects overlapping [in,out) ranges for the same room while the booking is Pending/Confirmed/Checked In.
   -- Cancelled and Checked Out bookings do not block. Same-time turnover is allowed because ranges are half-open.
